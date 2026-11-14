@@ -14,6 +14,8 @@ weishanHub 的管理前端，基于 RuoYi-Vue3 3.9.2，采用 Vue 3、Vite、Ele
 
 通知详情页支持问题选择与提交，查看和提交均沿用微信内一小时免登录及后台查询权限规则；配套后端需执行 `20261024_add_notification_question.sql`。浏览器合成验收：本地启动 Vite 后运行 `node tests/notification/question-form.browser.mjs`。
 
+第一阶段源码增加计划同意/修改意见与审批允许一次/拒绝；失败通知仅展示正文，不提供远程重试。配套后端另需 `20261114_add_notification_interaction_type.sql`。新增隔离浏览器测试 `node tests/notification/phase1.browser.mjs` 会自动启动本地 Vite 并拦截全部 API，不连接真实后端或通知服务。
+
 使用 Node.js 22.13+（推荐 24 LTS）、npm 10+，以下操作均在本仓库根目录执行。
 
 ```powershell
