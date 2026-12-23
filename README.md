@@ -16,6 +16,8 @@ weishanHub 的管理前端，基于 RuoYi-Vue3 3.9.2，采用 Vue 3、Vite、Ele
 
 第一阶段源码增加计划同意/修改意见与审批允许一次/拒绝；失败通知仅展示正文，不提供远程重试。配套后端另需 `20261114_add_notification_interaction_type.sql`。新增隔离浏览器测试 `node tests/notification/phase1.browser.mjs` 会自动启动本地 Vite 并拦截全部 API，不连接真实后端或通知服务。
 
+通知中心“定时提醒 / 工作日历”的重复计划表单、公共确认交互、日历维护及隔离测试说明见 [docs/notification-reminder.md](docs/notification-reminder.md)。基础菜单/表结构由后端 `20261222_add_notification_reminder.sql` 提供，重复计划与日历菜单/字段由 `20261222_add_reminder_recurrence.sql` 配套提供。
+
 使用 Node.js 22.13+（推荐 24 LTS）、npm 10+，以下操作均在本仓库根目录执行。
 
 ```powershell

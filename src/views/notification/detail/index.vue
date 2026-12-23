@@ -53,7 +53,7 @@
       <article v-else-if="record" class="notification-article">
         <header class="notification-header">
           <div class="notification-tags">
-            <el-tag size="small" effect="plain" type="info">{{ record.messageType === 'CARD' ? '图文通知' : '文本通知' }}</el-tag>
+            <el-tag size="small" effect="plain" type="info">{{ record.preview ? '测试消息预览' : (record.reminder ? '定时提醒' : (record.messageType === 'CARD' ? '图文通知' : '文本通知')) }}</el-tag>
             <el-tag v-if="record.accessMode === 'LOGIN'" size="small" effect="plain" type="success">登录查看</el-tag>
           </div>
           <h1 class="notification-title">{{ record.title }}</h1>
@@ -77,13 +77,30 @@
           description="当前内容仅因你的后台通知记录查询权限而显示；转发给其他人后将无法免登录查看。"
         />
 
+        <el-alert
+          v-if="record.preview"
+          type="success"
+          :closable="false"
+          show-icon
+          class="notification-expired-alert"
+          title="这是测试发送的只读预览"
+          description="仅用于检查当前草稿的标题、正文排版与链接访问；无需也不会确认，不影响任何正式提醒、催办或计划。"
+        />
+
         <div v-if="record.messageType === 'CARD'" class="notification-markdown" v-html="safeHtml"></div>
         <pre v-else class="notification-text">{{ plainContent }}</pre>
 
-        <NotificationQuestionForm :token="String(route.params.token || '')" @access-error="load" />
+        <NotificationReminderConfirm
+          v-if="record.reminder"
+          :token="String(route.params.token || '')"
+          :reminder="record.reminder"
+          @updated="handleReminderUpdated"
+          @access-error="load"
+        />
+        <NotificationQuestionForm v-else-if="!record.preview" :token="String(route.params.token || '')" @access-error="load" />
 
         <footer class="notification-footer">
-          微信 / 企业微信内可在免登录截止前直接查看；普通浏览器需登录后由具备通知记录查询权限的账号查看。链接到期、撤销或删除后立即失效。
+          微信 / 企业微信内可在免登录截止前直接查看；普通浏览器需登录后由具备通知记录查询权限的账号查看。{{ record.preview ? '本页只是测试草稿的只读预览，自测试消息成功发送起一小时免登录有效，无确认按钮、不会改变提醒计划。' : (record.reminder ? '每次成功发送后重新计算本次链接的一小时免登录时间；确认只结束本轮催办，本页只读，重复计划仍会按日历触发。' : '链接到期、撤销或删除后立即失效。') }}
         </footer>
       </article>
     </section>
@@ -105,6 +122,7 @@ import { renderNotificationMarkdown } from '@/utils/notification/markdown'
 import { removeToken } from '@/utils/auth'
 import useUserStore from '@/store/modules/user'
 import NotificationQuestionForm from '@/components/NotificationQuestionForm/index.vue'
+import NotificationReminderConfirm from '@/components/NotificationReminderConfirm/index.vue'
 
 defineOptions({ name: 'NotificationPublicDetail' })
 
@@ -150,6 +168,14 @@ function stopTimer() {
 function clearRendered() {
   record.value = null
   safeHtml.value = ''
+}
+
+function handleReminderUpdated(data) {
+  if (data && typeof data === 'object') {
+    record.value = data
+  } else {
+    load()
+  }
 }
 
 function tick() {

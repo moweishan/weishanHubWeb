@@ -22,3 +22,13 @@ export function getNotificationQuestion(token) {
 export function submitNotificationAnswer(token, data) {
   return request({ url: '/notification/detail/' + encodeURIComponent(token) + '/answer', method: 'post', data, skipAuthHandler: true })
 }
+
+// 确认已知悉并停止定时提醒；同样由后端逐次判断微信免登录窗口或后台登录权限
+export function confirmNotificationReminder(token) {
+  return request({
+    url: '/notification/detail/' + encodeURIComponent(token) + '/confirm',
+    method: 'post',
+    skipAuthHandler: true,
+    headers: { repeatSubmit: false }
+  })
+}
